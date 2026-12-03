@@ -9,7 +9,7 @@ import DetailItem from './components/DetailItem';
 import Order from './components/Order';
 import Delivery from './components/Delivery';
 
-// Login and shopping screens
+// Login screens
 import Login from './components/Login';
 import SignUp from './components/SignUp';
 import ForgotPassword from './components/ForgotPassword';
@@ -23,15 +23,20 @@ import Payment from './components/Payment';
 import OrderTracking from './components/OrderTracking';
 import OrderSuccess from './components/OrderSuccess';
 
-// Currency screen
+// Currency
 import Currency from './components/Currency';
 
-// New screens
+// Nurasyl's screens
 import Profile from './screens/Profile';
 import OrderHistory from './screens/OrderHistory';
 import Notifications from './screens/Notifications';
 import Settings from './screens/Settings';
 import Support from './screens/Support';
+
+// Nurbek's screens
+import LoyaltyRewards from './screens/LoyaltyRewards';
+import GiftCards from './screens/GiftCards';
+import FeedbackReviews from './screens/FeedbackReviews';
 
 type Screen =
   | 'onboarding'
@@ -54,33 +59,26 @@ type Screen =
   | 'orderHistory'
   | 'notifications'
   | 'settings'
-  | 'support';
+  | 'support'
+  | 'loyalty'
+  | 'giftCards'
+  | 'feedback';
 
 export default function App() {
   const [currentScreen, setCurrentScreen] =
     useState<Screen>('onboarding');
 
-  const [selectedAddress, setSelectedAddress] =
-    useState('');
-
-  const [selectedLocation, setSelectedLocation] =
-    useState({
-      latitude: 43.2389,
-      longitude: 76.8897,
-    });
-
-  const [paymentMethod, setPaymentMethod] =
-    useState('kaspi');
-
   return (
     <View style={styles.container}>
 
+      {/* Onboarding */}
       {currentScreen === 'onboarding' && (
         <Onboarding
           onGetStarted={() => setCurrentScreen('home')}
         />
       )}
 
+      {/* Home */}
       {currentScreen === 'home' && (
         <Home
           onSelectCoffee={() => setCurrentScreen('detail')}
@@ -93,48 +91,13 @@ export default function App() {
           onNotifications={() => setCurrentScreen('notifications')}
           onSettings={() => setCurrentScreen('settings')}
           onSupport={() => setCurrentScreen('support')}
+          onLoyalty={() => setCurrentScreen('loyalty')}
+          onGiftCards={() => setCurrentScreen('giftCards')}
+          onFeedback={() => setCurrentScreen('feedback')}
         />
       )}
 
-      {/* Currency */}
-      {currentScreen === 'currency' && (
-        <Currency
-          onBack={() => setCurrentScreen('home')}
-        />
-      )}
-
-      {/* New screens */}
-      {currentScreen === 'profile' && (
-        <Profile
-          onBack={() => setCurrentScreen('home')}
-        />
-      )}
-
-      {currentScreen === 'orderHistory' && (
-        <OrderHistory
-          onBack={() => setCurrentScreen('home')}
-        />
-      )}
-
-      {currentScreen === 'notifications' && (
-        <Notifications
-          onBack={() => setCurrentScreen('home')}
-        />
-      )}
-
-      {currentScreen === 'settings' && (
-        <Settings
-          onBack={() => setCurrentScreen('home')}
-        />
-      )}
-
-      {currentScreen === 'support' && (
-        <Support
-          onBack={() => setCurrentScreen('home')}
-        />
-      )}
-
-      {/* Coffee details */}
+      {/* Coffee and Order */}
       {currentScreen === 'detail' && (
         <DetailItem
           onBack={() => setCurrentScreen('home')}
@@ -180,45 +143,71 @@ export default function App() {
 
       {/* Search and Favorites */}
       {currentScreen === 'search' && (
-        <Search
-          onBack={() => setCurrentScreen('home')}
-        />
+        <Search onBack={() => setCurrentScreen('home')} />
       )}
 
       {currentScreen === 'favorites' && (
-        <Favorites
-          onBack={() => setCurrentScreen('home')}
-        />
+        <Favorites onBack={() => setCurrentScreen('home')} />
       )}
 
-      {/* Delivery process */}
+      {/* Currency */}
+      {currentScreen === 'currency' && (
+        <Currency onBack={() => setCurrentScreen('home')} />
+      )}
+
+      {/* Nurasyl's screens */}
+      {currentScreen === 'profile' && (
+        <Profile onBack={() => setCurrentScreen('home')} />
+      )}
+
+      {currentScreen === 'orderHistory' && (
+        <OrderHistory onBack={() => setCurrentScreen('home')} />
+      )}
+
+      {currentScreen === 'notifications' && (
+        <Notifications onBack={() => setCurrentScreen('home')} />
+      )}
+
+      {currentScreen === 'settings' && (
+        <Settings onBack={() => setCurrentScreen('home')} />
+      )}
+
+      {currentScreen === 'support' && (
+        <Support onBack={() => setCurrentScreen('home')} />
+      )}
+
+      {/* Nurbek's screens */}
+      {currentScreen === 'loyalty' && (
+        <LoyaltyRewards onBack={() => setCurrentScreen('home')} />
+      )}
+
+      {currentScreen === 'giftCards' && (
+        <GiftCards onBack={() => setCurrentScreen('home')} />
+      )}
+
+      {currentScreen === 'feedback' && (
+        <FeedbackReviews onBack={() => setCurrentScreen('home')} />
+      )}
+
+      {/* Address and Delivery */}
       {currentScreen === 'address' && (
         <Address
           onBack={() => setCurrentScreen('order')}
-          onContinue={(address) => {
-            setSelectedAddress(address);
-            setCurrentScreen('map');
-          }}
+          onContinue={() => setCurrentScreen('map')}
         />
       )}
 
       {currentScreen === 'map' && (
         <MapPicker
           onBack={() => setCurrentScreen('address')}
-          onConfirm={(location) => {
-            setSelectedLocation(location);
-            setCurrentScreen('payment');
-          }}
+          onConfirm={() => setCurrentScreen('payment')}
         />
       )}
 
       {currentScreen === 'payment' && (
         <Payment
           onBack={() => setCurrentScreen('map')}
-          onContinue={(method) => {
-            setPaymentMethod(method);
-            setCurrentScreen('tracking');
-          }}
+          onContinue={() => setCurrentScreen('tracking')}
         />
       )}
 

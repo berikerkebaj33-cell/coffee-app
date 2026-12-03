@@ -9,6 +9,9 @@ import {
 } from 'react-native';
 
 type HomeProps = {
+  onLoyalty: () => void;
+  onGiftCards: () => void;
+  onFeedback: () => void;
   onSelectCoffee: () => void;
   onLogin: () => void;
   onSearch: () => void;
@@ -32,6 +35,9 @@ const products = [
 ];
 
 export default function Home({
+  onLoyalty,
+  onGiftCards,
+  onFeedback,
   onSelectCoffee,
   onLogin,
   onSearch,
@@ -50,164 +56,196 @@ export default function Home({
   );
 
   return (
-    <ScrollView
-      style={styles.container}
-      showsVerticalScrollIndicator={false}
-    >
+    <View style={styles.container}>
 
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.logo}>Coffee House ☕</Text>
-          <Text style={styles.location}>📍 Almaty, Kazakhstan</Text>
-        </View>
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
 
-        <TouchableOpacity
-          style={styles.profileButton}
-          onPress={onProfile}
-        >
-          <Text style={styles.profileIcon}>👤</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Welcome */}
-      <Text style={styles.title}>Good morning! ☀️</Text>
-      <Text style={styles.subtitle}>
-        What would you like to drink today?
-      </Text>
-
-      {/* First Navigation Row */}
-      <View style={styles.navigation}>
-        <TouchableOpacity style={styles.navButton} onPress={onSearch}>
-          <Text style={styles.navIcon}>🔍</Text>
-          <Text style={styles.navText}>Search</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navButton} onPress={onFavorites}>
-          <Text style={styles.navIcon}>❤️</Text>
-          <Text style={styles.navText}>Favorites</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navButton} onPress={onCurrency}>
-          <Text style={styles.navIcon}>💱</Text>
-          <Text style={styles.navText}>Currency</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navButton} onPress={onLogin}>
-          <Text style={styles.navIcon}>🔐</Text>
-          <Text style={styles.navText}>Login</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Second Navigation Row */}
-      <View style={styles.navigationSecond}>
-        <TouchableOpacity style={styles.navButton} onPress={onProfile}>
-          <Text style={styles.navIcon}>👤</Text>
-          <Text style={styles.navText}>Profile</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navButton} onPress={onOrderHistory}>
-          <Text style={styles.navIcon}>📦</Text>
-          <Text style={styles.navText}>Orders</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navButton} onPress={onNotifications}>
-          <Text style={styles.navIcon}>🔔</Text>
-          <Text style={styles.navText}>Alerts</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navButton} onPress={onSettings}>
-          <Text style={styles.navIcon}>⚙️</Text>
-          <Text style={styles.navText}>Settings</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navButton} onPress={onSupport}>
-          <Text style={styles.navIcon}>💬</Text>
-          <Text style={styles.navText}>Support</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Special Offer */}
-      <View style={styles.banner}>
-        <View style={styles.bannerContent}>
-          <Text style={styles.bannerTitle}>Special Offer</Text>
-          <Text style={styles.bannerText}>
-            Get 20% off your first order!
-          </Text>
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.logo}>Coffee House ☕</Text>
+            <Text style={styles.location}>📍 Almaty, Kazakhstan</Text>
+          </View>
 
           <TouchableOpacity
-            style={styles.orderButton}
-            onPress={onSelectCoffee}
+            style={styles.alertButton}
+            onPress={onNotifications}
           >
-            <Text style={styles.orderButtonText}>Order Now</Text>
+            <Text style={styles.alertIcon}>🔔</Text>
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.coffeeIcon}>☕</Text>
-      </View>
+        {/* Welcome */}
+        <Text style={styles.title}>Good morning! ☀️</Text>
+        <Text style={styles.subtitle}>
+          What would you like to drink today?
+        </Text>
 
-      {/* Categories */}
-      <Text style={styles.sectionTitle}>Categories</Text>
-
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <View style={styles.categories}>
-          {categories.map(item => (
-            <TouchableOpacity
-              key={item}
-              style={[
-                styles.category,
-                selectedCategory === item && styles.activeCategory,
-              ]}
-              onPress={() => setSelectedCategory(item)}
-            >
-              <Text
-                style={[
-                  styles.categoryText,
-                  selectedCategory === item && styles.activeCategoryText,
-                ]}
-              >
-                {item}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-      </ScrollView>
-
-      {/* Popular Products */}
-      <Text style={styles.sectionTitle}>Popular Drinks</Text>
-
-      <View style={styles.products}>
-        {filteredProducts.map(item => (
-          <View key={item.name} style={styles.product}>
-            <Text style={styles.productIcon}>{item.icon}</Text>
-
-            <Text style={styles.productName}>{item.name}</Text>
-
-            <Text style={styles.description}>
-              {item.description}
+        {/* Special Offer */}
+        <View style={styles.banner}>
+          <View style={styles.bannerContent}>
+            <Text style={styles.bannerTitle}>Special Offer</Text>
+            <Text style={styles.bannerText}>
+              Get 20% off your first order!
             </Text>
 
-            <Text style={styles.price}>{item.price}</Text>
-
             <TouchableOpacity
-              style={styles.addButton}
+              style={styles.orderButton}
               onPress={onSelectCoffee}
             >
-              <Text style={styles.buttonText}>+ Add</Text>
+              <Text style={styles.orderButtonText}>Order Now</Text>
             </TouchableOpacity>
           </View>
-        ))}
-      </View>
 
-      {/* Footer */}
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>Coffee House ☕</Text>
-        <Text style={styles.footerSub}>
-          Made with love for coffee lovers
-        </Text>
-      </View>
+          <Text style={styles.coffeeIcon}>☕</Text>
+        </View>
 
-    </ScrollView>
+        {/* Categories */}
+        <Text style={styles.sectionTitle}>Categories</Text>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View style={styles.categories}>
+            {categories.map(item => (
+              <TouchableOpacity
+                key={item}
+                style={[
+                  styles.category,
+                  selectedCategory === item && styles.activeCategory,
+                ]}
+                onPress={() => setSelectedCategory(item)}
+              >
+                <Text
+                  style={[
+                    styles.categoryText,
+                    selectedCategory === item && styles.activeCategoryText,
+                  ]}
+                >
+                  {item}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </ScrollView>
+
+        {/* Popular Products */}
+        <Text style={styles.sectionTitle}>Popular Drinks</Text>
+
+        <View style={styles.products}>
+          {filteredProducts.map(item => (
+            <View key={item.name} style={styles.product}>
+              <Text style={styles.productIcon}>{item.icon}</Text>
+
+              <Text style={styles.productName}>{item.name}</Text>
+
+              <Text style={styles.description}>
+                {item.description}
+              </Text>
+
+              <Text style={styles.price}>{item.price}</Text>
+
+              <TouchableOpacity
+                style={styles.addButton}
+                onPress={onSelectCoffee}
+              >
+                <Text style={styles.buttonText}>+ Add</Text>
+              </TouchableOpacity>
+            </View>
+          ))}
+        </View>
+
+        {/* More Services */}
+        <Text style={styles.sectionTitle}>More Services</Text>
+
+        <View style={styles.services}>
+          <TouchableOpacity style={styles.serviceButton} onPress={onCurrency}>
+            <Text style={styles.serviceIcon}>💱</Text>
+            <Text style={styles.serviceText}>Currency</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.serviceButton} onPress={onLogin}>
+            <Text style={styles.serviceIcon}>🔐</Text>
+            <Text style={styles.serviceText}>Login</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.serviceButton} onPress={onOrderHistory}>
+            <Text style={styles.serviceIcon}>📦</Text>
+            <Text style={styles.serviceText}>Orders</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.serviceButton} onPress={onLoyalty}>
+            <Text style={styles.serviceIcon}>⭐</Text>
+            <Text style={styles.serviceText}>Rewards</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.serviceButton} onPress={onGiftCards}>
+            <Text style={styles.serviceIcon}>🎁</Text>
+            <Text style={styles.serviceText}>Gift Cards</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.serviceButton} onPress={onFeedback}>
+            <Text style={styles.serviceIcon}>🌟</Text>
+            <Text style={styles.serviceText}>Reviews</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>Coffee House ☕</Text>
+          <Text style={styles.footerSub}>
+            Made with love for coffee lovers
+          </Text>
+        </View>
+
+      </ScrollView>
+
+      {/* Bottom Navigation */}
+      <View style={styles.bottomNavigation}>
+
+        <TouchableOpacity
+          style={styles.bottomItem}
+          onPress={onProfile}
+        >
+          <Text style={styles.bottomIcon}>👤</Text>
+          <Text style={styles.bottomText}>Profile</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.bottomItem}
+          onPress={onFavorites}
+        >
+          <Text style={styles.bottomIcon}>❤️</Text>
+          <Text style={styles.bottomText}>Favorites</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.bottomItem}
+          onPress={onSettings}
+        >
+          <Text style={styles.bottomIcon}>⚙️</Text>
+          <Text style={styles.bottomText}>Settings</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.bottomItem}
+          onPress={onSearch}
+        >
+          <Text style={styles.bottomIcon}>🔍</Text>
+          <Text style={styles.bottomText}>Search</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.bottomItem}
+          onPress={onSupport}
+        >
+          <Text style={styles.bottomIcon}>💬</Text>
+          <Text style={styles.bottomText}>Support</Text>
+        </TouchableOpacity>
+
+      </View>
+    </View>
   );
 }
 
@@ -215,6 +253,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FFF9F2',
+  },
+
+  scroll: {
+    flex: 1,
     paddingHorizontal: 20,
   },
 
@@ -238,7 +280,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
 
-  profileButton: {
+  alertButton: {
     backgroundColor: '#F0E3D5',
     width: 48,
     height: 48,
@@ -247,7 +289,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  profileIcon: {
+  alertIcon: {
     fontSize: 23,
   },
 
@@ -262,38 +304,6 @@ const styles = StyleSheet.create({
     color: '#888',
     marginTop: 8,
     marginBottom: 22,
-  },
-
-  navigation: {
-    flexDirection: 'row',
-    gap: 7,
-    marginBottom: 10,
-  },
-
-  navigationSecond: {
-    flexDirection: 'row',
-    gap: 5,
-    marginBottom: 25,
-  },
-
-  navButton: {
-    flex: 1,
-    backgroundColor: '#F0E3D5',
-    paddingVertical: 12,
-    borderRadius: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-
-  navIcon: {
-    fontSize: 18,
-    marginBottom: 5,
-  },
-
-  navText: {
-    color: '#593820',
-    fontWeight: '600',
-    fontSize: 9,
   },
 
   banner: {
@@ -375,7 +385,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 15,
-    marginBottom: 25,
+    marginBottom: 10,
   },
 
   product: {
@@ -424,9 +434,35 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
 
+  services: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+
+  serviceButton: {
+    width: '31%',
+    backgroundColor: '#F0E3D5',
+    paddingVertical: 15,
+    borderRadius: 13,
+    alignItems: 'center',
+  },
+
+  serviceIcon: {
+    fontSize: 23,
+    marginBottom: 6,
+  },
+
+  serviceText: {
+    color: '#593820',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+
   footer: {
     alignItems: 'center',
     paddingVertical: 25,
+    paddingBottom: 30,
   },
 
   footerText: {
@@ -439,5 +475,34 @@ const styles = StyleSheet.create({
     color: '#999',
     marginTop: 5,
     fontSize: 12,
+  },
+
+  bottomNavigation: {
+    flexDirection: 'row',
+    backgroundColor: '#FFF',
+    borderTopWidth: 1,
+    borderTopColor: '#EADCCF',
+    paddingTop: 10,
+    paddingBottom: 20,
+    paddingHorizontal: 5,
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+
+  bottomItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  bottomIcon: {
+    fontSize: 21,
+    marginBottom: 4,
+  },
+
+  bottomText: {
+    color: '#593820',
+    fontSize: 10,
+    fontWeight: '600',
   },
 });
