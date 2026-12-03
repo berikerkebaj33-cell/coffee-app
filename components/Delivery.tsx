@@ -8,46 +8,94 @@ import {
   ScrollView,
 } from 'react-native';
 
+import { useAppSettings } from '../context/SettingsContext';
+
 type DeliveryProps = {
   onBack?: () => void;
   onHome?: () => void;
+};
+
+const translations = {
+  English: {
+    back: '← Back',
+    title: 'Delivery Status',
+    subtitle: 'Your coffee is on its way!',
+    arrivalText: 'Estimated Delivery Time',
+    heading: 'Delivery Progress',
+    steps: [
+      'Order Confirmed',
+      'Preparing Your Coffee',
+      'Out for Delivery',
+      'Delivered',
+    ],
+    confirmed: 'Confirmed',
+    progress: 'In progress',
+    courierRole: 'Delivery Partner',
+    home: 'Back to Home',
+  },
+  Русский: {
+    back: '← Назад',
+    title: 'Статус доставки',
+    subtitle: 'Ваш кофе уже в пути!',
+    arrivalText: 'Примерное время доставки',
+    heading: 'Этапы доставки',
+    steps: [
+      'Заказ подтверждён',
+      'Готовим ваш кофе',
+      'Передан курьеру',
+      'Доставлено',
+    ],
+    confirmed: 'Подтверждено',
+    progress: 'В процессе',
+    courierRole: 'Курьер',
+    home: 'Вернуться на главную',
+  },
+  Қазақша: {
+    back: '← Артқа',
+    title: 'Жеткізу мәртебесі',
+    subtitle: 'Кофеңіз жолда!',
+    arrivalText: 'Болжалды жеткізу уақыты',
+    heading: 'Жеткізу барысы',
+    steps: [
+      'Тапсырыс расталды',
+      'Кофеңіз дайындалуда',
+      'Курьер жолда',
+      'Жеткізілді',
+    ],
+    confirmed: 'Расталды',
+    progress: 'Орындалуда',
+    courierRole: 'Жеткізу курьері',
+    home: 'Басты бетке оралу',
+  },
 };
 
 export default function Delivery({
   onBack = () => {},
   onHome = () => {},
 }: DeliveryProps) {
-  const steps = [
-    'Order Confirmed',
-    'Preparing Your Coffee',
-    'Out for Delivery',
-    'Delivered',
-  ];
+  const { language } = useAppSettings();
+  const t = translations[language];
 
   return (
     <ScrollView style={styles.container}>
       <TouchableOpacity onPress={onBack}>
-        <Text style={styles.back}>← Back</Text>
+        <Text style={styles.back}>{t.back}</Text>
       </TouchableOpacity>
 
-      <Text style={styles.title}>Delivery Status</Text>
-      <Text style={styles.subtitle}>
-        Your coffee is on its way!
-      </Text>
+      <Text style={styles.title}>{t.title}</Text>
+      <Text style={styles.subtitle}>{t.subtitle}</Text>
 
       <View style={styles.iconContainer}>
         <Text style={styles.coffeeIcon}>☕</Text>
       </View>
 
       <Text style={styles.arrival}>15–20 min</Text>
-      <Text style={styles.arrivalText}>
-        Estimated Delivery Time
-      </Text>
+      <Text style={styles.arrivalText}>{t.arrivalText}</Text>
 
       <View style={styles.card}>
-        <Text style={styles.heading}>Delivery Progress</Text>
+        <Text style={styles.heading}>{t.heading}</Text>
 
-        {steps.map((step, index) => (
+        {t.steps.map((step, index) => (
           <View style={styles.step} key={step}>
             <View
               style={[
@@ -71,11 +119,11 @@ export default function Delivery({
               </Text>
 
               {index === 0 && (
-                <Text style={styles.time}>Confirmed</Text>
+                <Text style={styles.time}>{t.confirmed}</Text>
               )}
 
               {index === 1 && (
-                <Text style={styles.time}>In progress</Text>
+                <Text style={styles.time}>{t.progress}</Text>
               )}
             </View>
           </View>
@@ -90,7 +138,7 @@ export default function Delivery({
         <View style={styles.courierInfo}>
           <Text style={styles.courierName}>John Doe</Text>
           <Text style={styles.courierRole}>
-            Delivery Partner
+            {t.courierRole}
           </Text>
         </View>
 
@@ -101,7 +149,7 @@ export default function Delivery({
         style={styles.homeButton}
         onPress={onHome}
       >
-        <Text style={styles.homeText}>Back to Home</Text>
+        <Text style={styles.homeText}>{t.home}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

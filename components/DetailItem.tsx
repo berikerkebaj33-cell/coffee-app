@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -9,9 +8,44 @@ import {
   ScrollView,
 } from 'react-native';
 
+import { useAppSettings } from '../context/SettingsContext';
+
 type DetailItemProps = {
   onBack?: () => void;
   onAddToOrder?: () => void;
+};
+
+const translations = {
+  English: {
+    back: '← Back',
+    subtitle: 'Coffee • Hot Drink',
+    descriptionTitle: 'Description',
+    description:
+      'A delicious cappuccino made with rich espresso, steamed milk and a smooth layer of milk foam.',
+    chooseSize: 'Choose Size',
+    quantity: 'Quantity',
+    add: 'Add to Order',
+  },
+  Русский: {
+    back: '← Назад',
+    subtitle: 'Кофе • Горячий напиток',
+    descriptionTitle: 'Описание',
+    description:
+      'Вкусный капучино из насыщенного эспрессо, горячего молока и нежной молочной пенки.',
+    chooseSize: 'Выберите размер',
+    quantity: 'Количество',
+    add: 'Добавить в заказ',
+  },
+  Қазақша: {
+    back: '← Артқа',
+    subtitle: 'Кофе • Ыстық сусын',
+    descriptionTitle: 'Сипаттамасы',
+    description:
+      'Қою эспрессо, ыстық сүт және жұмсақ сүт көбігінен жасалған дәмді капучино.',
+    chooseSize: 'Өлшемді таңдаңыз',
+    quantity: 'Саны',
+    add: 'Тапсырысқа қосу',
+  },
 };
 
 export default function DetailItem({
@@ -20,11 +54,58 @@ export default function DetailItem({
 }: DetailItemProps) {
   const [quantity, setQuantity] = useState(1);
   const [size, setSize] = useState('M');
+  const [rates, setRates] = useState({
+    USD: 0,
+    EUR: 0,
+  });
+
+  const { language, currency } = useAppSettings();
+  const t = translations[language];
+
+  const basePriceKZT = 1500;
+
+  useEffect(() => {
+    const getRates = async () => {
+      try {
+        const response = await fetch(
+          'https://open.er-api.com/v6/latest/KZT'
+        );
+        const data = await response.json();
+
+        if (data.result === 'success') {
+          setRates({
+            USD: data.rates.USD,
+            EUR: data.rates.EUR,
+          });
+        }
+      } catch (error) {
+        console.log('Currency loading error:', error);
+      }
+    };
+
+    getRates();
+  }, []);
+
+  const formatPrice = (priceKZT: number) => {
+    if (currency === 'KZT') {
+      return `${priceKZT.toLocaleString('en-US')} ₸`;
+    }
+
+    const rate = currency === 'USD' ? rates.USD : rates.EUR;
+
+    if (!rate) {
+      return `${priceKZT.toLocaleString('en-US')} ₸`;
+    }
+
+    return `${(priceKZT * rate).toFixed(2)} ${currency}`;
+  };
+
+  const totalPrice = basePriceKZT * quantity;
 
   return (
     <ScrollView style={styles.container}>
       <TouchableOpacity onPress={onBack}>
-        <Text style={styles.back}>← Back</Text>
+        <Text style={styles.back}>{t.back}</Text>
       </TouchableOpacity>
 
       <Image
@@ -35,16 +116,13 @@ export default function DetailItem({
       />
 
       <Text style={styles.title}>Cappuccino</Text>
-      <Text style={styles.subtitle}>Coffee • Hot Drink</Text>
-      <Text style={styles.price}>$4.50</Text>
+      <Text style={styles.subtitle}>{t.subtitle}</Text>
+      <Text style={styles.price}>{formatPrice(basePriceKZT)}</Text>
 
-      <Text style={styles.heading}>Description</Text>
-      <Text style={styles.description}>
-        A delicious cappuccino made with rich espresso,
-        steamed milk and a smooth layer of milk foam.
-      </Text>
+      <Text style={styles.heading}>{t.descriptionTitle}</Text>
+      <Text style={styles.description}>{t.description}</Text>
 
-      <Text style={styles.heading}>Choose Size</Text>
+      <Text style={styles.heading}>{t.chooseSize}</Text>
 
       <View style={styles.sizes}>
         {['S', 'M', 'L'].map((item) => (
@@ -68,7 +146,7 @@ export default function DetailItem({
         ))}
       </View>
 
-      <Text style={styles.heading}>Quantity</Text>
+      <Text style={styles.heading}>{t.quantity}</Text>
 
       <View style={styles.quantity}>
         <TouchableOpacity
@@ -91,7 +169,7 @@ export default function DetailItem({
         onPress={onAddToOrder}
       >
         <Text style={styles.addText}>
-          Add to Order • ${(4.5 * quantity).toFixed(2)}
+          {t.add} • {formatPrice(totalPrice)}
         </Text>
       </TouchableOpacity>
     </ScrollView>

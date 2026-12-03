@@ -7,7 +7,10 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Alert,
 } from 'react-native';
+
+import { useAppSettings } from '../context/SettingsContext';
 
 type AddressProps = {
   onBack: () => void;
@@ -18,22 +21,92 @@ export default function Address({
   onBack,
   onContinue,
 }: AddressProps) {
+  const { language } = useAppSettings();
+
   const [city, setCity] = useState('Almaty');
   const [street, setStreet] = useState('');
   const [building, setBuilding] = useState('');
   const [apartment, setApartment] = useState('');
   const [comment, setComment] = useState('');
 
+  const translations = {
+    English: {
+      back: '← Back',
+      title: 'Delivery Address',
+      subtitle: 'Where should we deliver your coffee?',
+      mapTitle: 'Almaty, Kazakhstan',
+      mapText: 'Choose your location on the map',
+      city: 'City',
+      cityPlaceholder: 'Enter your city',
+      street: 'Street Name',
+      streetPlaceholder: 'Example: Abay Avenue',
+      building: 'Building',
+      buildingPlaceholder: 'House number',
+      apartment: 'Apartment',
+      apartmentPlaceholder: 'Optional',
+      instructions: 'Delivery Instructions',
+      instructionsPlaceholder: 'Floor, entrance, door code...',
+      button: 'Continue to Map →',
+      errorTitle: 'Error',
+      error: 'Please enter your street and building number',
+      apt: 'Apt',
+    },
+    Русский: {
+      back: '← Назад',
+      title: 'Адрес доставки',
+      subtitle: 'Куда доставить ваш кофе?',
+      mapTitle: 'Алматы, Казахстан',
+      mapText: 'Выберите местоположение на карте',
+      city: 'Город',
+      cityPlaceholder: 'Введите город',
+      street: 'Улица',
+      streetPlaceholder: 'Например: проспект Абая',
+      building: 'Дом',
+      buildingPlaceholder: 'Номер дома',
+      apartment: 'Квартира',
+      apartmentPlaceholder: 'Необязательно',
+      instructions: 'Инструкции для доставки',
+      instructionsPlaceholder: 'Этаж, подъезд, код двери...',
+      button: 'Продолжить к карте →',
+      errorTitle: 'Ошибка',
+      error: 'Введите название улицы и номер дома',
+      apt: 'Кв.',
+    },
+    Қазақша: {
+      back: '← Артқа',
+      title: 'Жеткізу мекенжайы',
+      subtitle: 'Кофені қай мекенжайға жеткіземіз?',
+      mapTitle: 'Алматы, Қазақстан',
+      mapText: 'Картадан орналасқан жеріңізді таңдаңыз',
+      city: 'Қала',
+      cityPlaceholder: 'Қалаңызды енгізіңіз',
+      street: 'Көше атауы',
+      streetPlaceholder: 'Мысалы: Абай даңғылы',
+      building: 'Үй',
+      buildingPlaceholder: 'Үй нөмірі',
+      apartment: 'Пәтер',
+      apartmentPlaceholder: 'Міндетті емес',
+      instructions: 'Жеткізуге арналған нұсқаулық',
+      instructionsPlaceholder: 'Қабат, кіреберіс, есік коды...',
+      button: 'Картаға өту →',
+      errorTitle: 'Қате',
+      error: 'Көше атауы мен үй нөмірін енгізіңіз',
+      apt: 'Пәтер',
+    },
+  };
+
+  const t = translations[language];
+
   const handleContinue = () => {
     if (!street.trim() || !building.trim()) {
-      alert('Please enter your street and building number');
+      Alert.alert(t.errorTitle, t.error);
       return;
     }
 
     const fullAddress =
       `${city}, ${street}, ${building}` +
-      (apartment ? `, Apt ${apartment}` : '') +
-      (comment ? `, ${comment}` : '');
+      (apartment.trim() ? `, ${t.apt} ${apartment}` : '') +
+      (comment.trim() ? `, ${comment}` : '');
 
     onContinue(fullAddress);
   };
@@ -44,66 +117,67 @@ export default function Address({
       contentContainerStyle={styles.content}
     >
       <TouchableOpacity onPress={onBack}>
-        <Text style={styles.back}>← Back</Text>
+        <Text style={styles.back}>{t.back}</Text>
       </TouchableOpacity>
 
-      <Text style={styles.title}>Delivery Address</Text>
-      <Text style={styles.subtitle}>
-        Where should we deliver your coffee?
-      </Text>
+      <Text style={styles.title}>{t.title}</Text>
+      <Text style={styles.subtitle}>{t.subtitle}</Text>
 
       <View style={styles.mapBox}>
         <Text style={styles.mapIcon}>📍</Text>
-        <Text style={styles.mapTitle}>Almaty, Kazakhstan</Text>
-        <Text style={styles.mapText}>
-          Choose your location on the map
-        </Text>
+        <Text style={styles.mapTitle}>{t.mapTitle}</Text>
+        <Text style={styles.mapText}>{t.mapText}</Text>
       </View>
 
-      <Text style={styles.label}>City</Text>
+      <Text style={styles.label}>{t.city}</Text>
       <TextInput
         style={styles.input}
         value={city}
         onChangeText={setCity}
-        placeholder="Enter your city"
+        placeholder={t.cityPlaceholder}
+        placeholderTextColor="#999"
       />
 
-      <Text style={styles.label}>Street Name</Text>
+      <Text style={styles.label}>{t.street}</Text>
       <TextInput
         style={styles.input}
         value={street}
         onChangeText={setStreet}
-        placeholder="Example: Abay Avenue"
+        placeholder={t.streetPlaceholder}
+        placeholderTextColor="#999"
       />
 
       <View style={styles.row}>
         <View style={styles.half}>
-          <Text style={styles.label}>Building</Text>
+          <Text style={styles.label}>{t.building}</Text>
           <TextInput
             style={styles.input}
             value={building}
             onChangeText={setBuilding}
-            placeholder="House number"
+            placeholder={t.buildingPlaceholder}
+            placeholderTextColor="#999"
           />
         </View>
 
         <View style={styles.half}>
-          <Text style={styles.label}>Apartment</Text>
+          <Text style={styles.label}>{t.apartment}</Text>
           <TextInput
             style={styles.input}
             value={apartment}
             onChangeText={setApartment}
-            placeholder="Optional"
+            placeholder={t.apartmentPlaceholder}
+            placeholderTextColor="#999"
           />
         </View>
       </View>
 
-      <Text style={styles.label}>Delivery Instructions</Text>
+      <Text style={styles.label}>{t.instructions}</Text>
       <TextInput
         style={[styles.input, styles.comment]}
         value={comment}
         onChangeText={setComment}
-        placeholder="Floor, entrance, door code..."
+        placeholder={t.instructionsPlaceholder}
+        placeholderTextColor="#999"
         multiline
       />
 
@@ -111,9 +185,7 @@ export default function Address({
         style={styles.button}
         onPress={handleContinue}
       >
-        <Text style={styles.buttonText}>
-          Continue to Map →
-        </Text>
+        <Text style={styles.buttonText}>{t.button}</Text>
       </TouchableOpacity>
     </ScrollView>
   );
@@ -181,6 +253,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     borderWidth: 1,
     borderColor: '#E5DED5',
+    color: '#3E2723',
   },
   row: {
     flexDirection: 'row',

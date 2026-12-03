@@ -12,6 +12,8 @@ import MapView, {
   Polyline,
 } from 'react-native-maps';
 
+import { useAppSettings } from '../context/SettingsContext';
+
 type OrderTrackingProps = {
   onBack: () => void;
   onFinish: () => void;
@@ -36,17 +38,70 @@ export default function OrderTracking({
   onBack,
   onFinish,
 }: OrderTrackingProps) {
+  const { language } = useAppSettings();
+
+  const translations = {
+    English: {
+      back: '← Back',
+      title: 'Track Your Order',
+      subtitle: 'Your coffee is on its way!',
+      cafe: 'Coffee Shop',
+      courier: 'Your Courier',
+      customer: 'Your Address',
+      status: 'OUT FOR DELIVERY',
+      heading: 'Your order is on the way!',
+      description:
+        'The courier has picked up your coffee and is heading to your address.',
+      courierTitle: 'Your Courier',
+      courierSubtitle: 'Delivering your coffee',
+      time: '15–20 min',
+      button: 'Complete Demo Order',
+    },
+    Русский: {
+      back: '← Назад',
+      title: 'Отслеживание заказа',
+      subtitle: 'Ваш кофе уже в пути!',
+      cafe: 'Кофейня',
+      courier: 'Ваш курьер',
+      customer: 'Ваш адрес',
+      status: 'ЗАКАЗ В ПУТИ',
+      heading: 'Ваш заказ уже в пути!',
+      description:
+        'Курьер забрал ваш кофе и направляется по вашему адресу.',
+      courierTitle: 'Ваш курьер',
+      courierSubtitle: 'Доставляет ваш кофе',
+      time: '15–20 мин',
+      button: 'Завершить демо-заказ',
+    },
+    Қазақша: {
+      back: '← Артқа',
+      title: 'Тапсырысты бақылау',
+      subtitle: 'Кофеңіз жолда!',
+      cafe: 'Кофехана',
+      courier: 'Сіздің курьеріңіз',
+      customer: 'Сіздің мекенжайыңыз',
+      status: 'ЖЕТКІЗУ ЖОЛЫНДА',
+      heading: 'Тапсырысыңыз жолда!',
+      description:
+        'Курьер кофеңізді алып, сіздің мекенжайыңызға қарай келе жатыр.',
+      courierTitle: 'Сіздің курьеріңіз',
+      courierSubtitle: 'Кофеңізді жеткізіп жатыр',
+      time: '15–20 мин',
+      button: 'Демо тапсырысты аяқтау',
+    },
+  };
+
+  const t = translations[language];
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack}>
-          <Text style={styles.back}>← Back</Text>
+          <Text style={styles.back}>{t.back}</Text>
         </TouchableOpacity>
 
-        <Text style={styles.title}>Track Your Order</Text>
-        <Text style={styles.subtitle}>
-          Your coffee is on its way!
-        </Text>
+        <Text style={styles.title}>{t.title}</Text>
+        <Text style={styles.subtitle}>{t.subtitle}</Text>
       </View>
 
       <MapView
@@ -58,15 +113,15 @@ export default function OrderTracking({
           longitudeDelta: 0.025,
         }}
       >
-        <Marker coordinate={cafe} title="Coffee Shop">
+        <Marker coordinate={cafe} title={t.cafe}>
           <Text style={styles.mapEmoji}>☕</Text>
         </Marker>
 
-        <Marker coordinate={courier} title="Your Courier">
+        <Marker coordinate={courier} title={t.courier}>
           <Text style={styles.mapEmoji}>🛵</Text>
         </Marker>
 
-        <Marker coordinate={customer} title="Your Address">
+        <Marker coordinate={customer} title={t.customer}>
           <Text style={styles.mapEmoji}>📍</Text>
         </Marker>
 
@@ -80,31 +135,28 @@ export default function OrderTracking({
       <View style={styles.bottom}>
         <View style={styles.statusRow}>
           <View style={styles.statusDot} />
-          <Text style={styles.status}>
-            OUT FOR DELIVERY
-          </Text>
+          <Text style={styles.status}>{t.status}</Text>
         </View>
 
-        <Text style={styles.heading}>
-          Your order is on the way!
-        </Text>
+        <Text style={styles.heading}>{t.heading}</Text>
 
         <Text style={styles.description}>
-          The courier has picked up your coffee
-          and is heading to your address.
+          {t.description}
         </Text>
 
         <View style={styles.info}>
           <Text style={styles.infoIcon}>🛵</Text>
+
           <View style={styles.infoText}>
             <Text style={styles.infoTitle}>
-              Your Courier
+              {t.courierTitle}
             </Text>
             <Text style={styles.infoSubtitle}>
-              Delivering your coffee
+              {t.courierSubtitle}
             </Text>
           </View>
-          <Text style={styles.time}>15–20 min</Text>
+
+          <Text style={styles.time}>{t.time}</Text>
         </View>
 
         <TouchableOpacity
@@ -112,7 +164,7 @@ export default function OrderTracking({
           onPress={onFinish}
         >
           <Text style={styles.buttonText}>
-            Complete Demo Order
+            {t.button}
           </Text>
         </TouchableOpacity>
       </View>

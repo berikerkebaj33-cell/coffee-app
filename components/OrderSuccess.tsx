@@ -1,11 +1,13 @@
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
+
+import { useAppSettings } from '../context/SettingsContext';
 
 type OrderSuccessProps = {
   onHome: () => void;
@@ -16,6 +18,97 @@ export default function OrderSuccess({
   onHome,
   onTrackAgain,
 }: OrderSuccessProps) {
+  const { language, currency } = useAppSettings();
+
+  const [rates, setRates] = useState({
+    USD: 0,
+    EUR: 0,
+  });
+
+  useEffect(() => {
+    const getRates = async () => {
+      try {
+        const response = await fetch(
+          'https://open.er-api.com/v6/latest/KZT'
+        );
+        const data = await response.json();
+
+        if (data.result === 'success') {
+          setRates({
+            USD: data.rates.USD,
+            EUR: data.rates.EUR,
+          });
+        }
+      } catch (error) {
+        console.log('Currency API error:', error);
+      }
+    };
+
+    getRates();
+  }, []);
+
+  const translations = {
+    English: {
+      title: 'Order Delivered!',
+      subtitle: 'Your coffee has arrived safely. Enjoy every sip!',
+      summary: 'Order Summary',
+      number: 'Order Number',
+      items: 'Items',
+      payment: 'Payment',
+      total: 'Total Paid',
+      thanks: 'Thank you for choosing Coffee House ☕',
+      tracking: 'View Order Tracking',
+      home: 'Back to Home',
+      coffee: '2 Coffee',
+    },
+    Русский: {
+      title: 'Заказ доставлен!',
+      subtitle: 'Ваш кофе успешно доставлен. Наслаждайтесь!',
+      summary: 'Информация о заказе',
+      number: 'Номер заказа',
+      items: 'Товары',
+      payment: 'Оплата',
+      total: 'Оплачено',
+      thanks: 'Спасибо, что выбрали Coffee House ☕',
+      tracking: 'Отследить заказ',
+      home: 'На главную',
+      coffee: '2 кофе',
+    },
+    Қазақша: {
+      title: 'Тапсырыс жеткізілді!',
+      subtitle: 'Кофеңіз сәтті жеткізілді. Дәмін татыңыз!',
+      summary: 'Тапсырыс туралы ақпарат',
+      number: 'Тапсырыс нөмірі',
+      items: 'Тауарлар',
+      payment: 'Төлем',
+      total: 'Төленген сома',
+      thanks: 'Coffee House таңдағаныңызға рақмет ☕',
+      tracking: 'Тапсырысты бақылау',
+      home: 'Басты бетке қайту',
+      coffee: '2 кофе',
+    },
+  };
+
+  const t = translations[language];
+
+  const formatPrice = (price: number) => {
+    if (currency === 'KZT') {
+      return `₸ ${price.toLocaleString('en-US')}`;
+    }
+
+    const rate = rates[currency];
+
+    if (!rate) {
+      return `₸ ${price.toLocaleString('en-US')}`;
+    }
+
+    const converted = price * rate;
+
+    return currency === 'USD'
+      ? `$ ${converted.toFixed(2)}`
+      : `€ ${converted.toFixed(2)}`;
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.content}>
@@ -23,46 +116,39 @@ export default function OrderSuccess({
           <Text style={styles.check}>✓</Text>
         </View>
 
-        <Text style={styles.title}>
-          Order Delivered!
-        </Text>
+        <Text style={styles.title}>{t.title}</Text>
 
-        <Text style={styles.subtitle}>
-          Your coffee has arrived safely.
-          Enjoy every sip!
-        </Text>
+        <Text style={styles.subtitle}>{t.subtitle}</Text>
 
         <View style={styles.orderCard}>
-          <Text style={styles.cardTitle}>
-            Order Summary
-          </Text>
+          <Text style={styles.cardTitle}>{t.summary}</Text>
 
           <View style={styles.row}>
-            <Text style={styles.label}>Order Number</Text>
+            <Text style={styles.label}>{t.number}</Text>
             <Text style={styles.value}>#CF2026</Text>
           </View>
 
           <View style={styles.row}>
-            <Text style={styles.label}>Items</Text>
-            <Text style={styles.value}>2 Coffee</Text>
+            <Text style={styles.label}>{t.items}</Text>
+            <Text style={styles.value}>{t.coffee}</Text>
           </View>
 
           <View style={styles.row}>
-            <Text style={styles.label}>Payment</Text>
+            <Text style={styles.label}>{t.payment}</Text>
             <Text style={styles.value}>Kaspi QR</Text>
           </View>
 
           <View style={styles.line} />
 
           <View style={styles.row}>
-            <Text style={styles.totalLabel}>Total Paid</Text>
-            <Text style={styles.total}>₸ 3,000</Text>
+            <Text style={styles.totalLabel}>{t.total}</Text>
+            <Text style={styles.total}>
+              {formatPrice(3000)}
+            </Text>
           </View>
         </View>
 
-        <Text style={styles.thanks}>
-          Thank you for choosing Coffee House ☕
-        </Text>
+        <Text style={styles.thanks}>{t.thanks}</Text>
       </View>
 
       <View style={styles.buttons}>
@@ -70,18 +156,14 @@ export default function OrderSuccess({
           style={styles.trackButton}
           onPress={onTrackAgain}
         >
-          <Text style={styles.trackText}>
-            View Order Tracking
-          </Text>
+          <Text style={styles.trackText}>{t.tracking}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.homeButton}
           onPress={onHome}
         >
-          <Text style={styles.homeText}>
-            Back to Home
-          </Text>
+          <Text style={styles.homeText}>{t.home}</Text>
         </TouchableOpacity>
       </View>
     </View>

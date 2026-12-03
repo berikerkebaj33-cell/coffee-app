@@ -2,6 +2,8 @@
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 
+import { SettingsProvider } from './context/SettingsContext';
+
 // Main screens
 import Onboarding from './components/Onboarding';
 import Home from './components/Home';
@@ -69,163 +71,157 @@ export default function App() {
     useState<Screen>('onboarding');
 
   return (
-    <View style={styles.container}>
+    <SettingsProvider>
+      <View style={styles.container}>
 
-      {/* Onboarding */}
-      {currentScreen === 'onboarding' && (
-        <Onboarding
-          onGetStarted={() => setCurrentScreen('home')}
-        />
-      )}
+        {currentScreen === 'onboarding' && (
+          <Onboarding
+            onGetStarted={() => setCurrentScreen('home')}
+          />
+        )}
 
-      {/* Home */}
-      {currentScreen === 'home' && (
-        <Home
-          onSelectCoffee={() => setCurrentScreen('detail')}
-          onLogin={() => setCurrentScreen('login')}
-          onSearch={() => setCurrentScreen('search')}
-          onFavorites={() => setCurrentScreen('favorites')}
-          onCurrency={() => setCurrentScreen('currency')}
-          onProfile={() => setCurrentScreen('profile')}
-          onOrderHistory={() => setCurrentScreen('orderHistory')}
-          onNotifications={() => setCurrentScreen('notifications')}
-          onSettings={() => setCurrentScreen('settings')}
-          onSupport={() => setCurrentScreen('support')}
-          onLoyalty={() => setCurrentScreen('loyalty')}
-          onGiftCards={() => setCurrentScreen('giftCards')}
-          onFeedback={() => setCurrentScreen('feedback')}
-        />
-      )}
+        {currentScreen === 'home' && (
+          <Home
+            onSelectCoffee={() => setCurrentScreen('detail')}
+            onLogin={() => setCurrentScreen('login')}
+            onSearch={() => setCurrentScreen('search')}
+            onFavorites={() => setCurrentScreen('favorites')}
+            onCurrency={() => setCurrentScreen('currency')}
+            onProfile={() => setCurrentScreen('profile')}
+            onOrderHistory={() => setCurrentScreen('orderHistory')}
+            onNotifications={() => setCurrentScreen('notifications')}
+            onSettings={() => setCurrentScreen('settings')}
+            onSupport={() => setCurrentScreen('support')}
+            onLoyalty={() => setCurrentScreen('loyalty')}
+            onGiftCards={() => setCurrentScreen('giftCards')}
+            onFeedback={() => setCurrentScreen('feedback')}
+          />
+        )}
 
-      {/* Coffee and Order */}
-      {currentScreen === 'detail' && (
-        <DetailItem
-          onBack={() => setCurrentScreen('home')}
-          onAddToOrder={() => setCurrentScreen('order')}
-        />
-      )}
+        {currentScreen === 'detail' && (
+          <DetailItem
+            onBack={() => setCurrentScreen('home')}
+            onAddToOrder={() => setCurrentScreen('order')}
+          />
+        )}
 
-      {currentScreen === 'order' && (
-        <Order
-          onBack={() => setCurrentScreen('detail')}
-          onCheckout={() => setCurrentScreen('address')}
-        />
-      )}
+        {currentScreen === 'order' && (
+          <Order
+            onBack={() => setCurrentScreen('detail')}
+            onCheckout={() => setCurrentScreen('address')}
+          />
+        )}
 
-      {currentScreen === 'delivery' && (
-        <Delivery
-          onBack={() => setCurrentScreen('order')}
-          onHome={() => setCurrentScreen('home')}
-        />
-      )}
+        {currentScreen === 'delivery' && (
+          <Delivery
+            onBack={() => setCurrentScreen('order')}
+            onHome={() => setCurrentScreen('home')}
+          />
+        )}
 
-      {/* Login */}
-      {currentScreen === 'login' && (
-        <Login
-          onLogin={() => setCurrentScreen('home')}
-          onSignUp={() => setCurrentScreen('signup')}
-          onForgot={() => setCurrentScreen('forgot')}
-        />
-      )}
+        {currentScreen === 'login' && (
+          <Login
+            onLogin={() => setCurrentScreen('home')}
+            onSignUp={() => setCurrentScreen('signup')}
+            onForgot={() => setCurrentScreen('forgot')}
+             onBack={() => setCurrentScreen('home')}
+          />
+        )}
 
-      {currentScreen === 'signup' && (
-        <SignUp
-          onBack={() => setCurrentScreen('login')}
-          onRegister={() => setCurrentScreen('login')}
-        />
-      )}
+        {currentScreen === 'signup' && (
+          <SignUp
+            onBack={() => setCurrentScreen('login')}
+            onRegister={() => setCurrentScreen('login')}
+          />
+        )}
 
-      {currentScreen === 'forgot' && (
-        <ForgotPassword
-          onBack={() => setCurrentScreen('login')}
-        />
-      )}
+        {currentScreen === 'forgot' && (
+          <ForgotPassword
+            onBack={() => setCurrentScreen('login')}
+          />
+        )}
 
-      {/* Search and Favorites */}
-      {currentScreen === 'search' && (
-        <Search onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'search' && (
+          <Search onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {currentScreen === 'favorites' && (
-        <Favorites onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'favorites' && (
+          <Favorites onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {/* Currency */}
-      {currentScreen === 'currency' && (
-        <Currency onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'currency' && (
+          <Currency onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {/* Nurasyl's screens */}
-      {currentScreen === 'profile' && (
-        <Profile onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'profile' && (
+          <Profile onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {currentScreen === 'orderHistory' && (
-        <OrderHistory onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'orderHistory' && (
+          <OrderHistory onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {currentScreen === 'notifications' && (
-        <Notifications onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'notifications' && (
+          <Notifications onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {currentScreen === 'settings' && (
-        <Settings onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'settings' && (
+          <Settings onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {currentScreen === 'support' && (
-        <Support onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'support' && (
+          <Support onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {/* Nurbek's screens */}
-      {currentScreen === 'loyalty' && (
-        <LoyaltyRewards onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'loyalty' && (
+          <LoyaltyRewards onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {currentScreen === 'giftCards' && (
-        <GiftCards onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'giftCards' && (
+          <GiftCards onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {currentScreen === 'feedback' && (
-        <FeedbackReviews onBack={() => setCurrentScreen('home')} />
-      )}
+        {currentScreen === 'feedback' && (
+          <FeedbackReviews onBack={() => setCurrentScreen('home')} />
+        )}
 
-      {/* Address and Delivery */}
-      {currentScreen === 'address' && (
-        <Address
-          onBack={() => setCurrentScreen('order')}
-          onContinue={() => setCurrentScreen('map')}
-        />
-      )}
+        {currentScreen === 'address' && (
+          <Address
+            onBack={() => setCurrentScreen('order')}
+            onContinue={() => setCurrentScreen('map')}
+          />
+        )}
 
-      {currentScreen === 'map' && (
-        <MapPicker
-          onBack={() => setCurrentScreen('address')}
-          onConfirm={() => setCurrentScreen('payment')}
-        />
-      )}
+        {currentScreen === 'map' && (
+          <MapPicker
+            onBack={() => setCurrentScreen('address')}
+            onConfirm={() => setCurrentScreen('payment')}
+          />
+        )}
 
-      {currentScreen === 'payment' && (
-        <Payment
-          onBack={() => setCurrentScreen('map')}
-          onContinue={() => setCurrentScreen('tracking')}
-        />
-      )}
+        {currentScreen === 'payment' && (
+          <Payment
+            onBack={() => setCurrentScreen('map')}
+            onContinue={() => setCurrentScreen('tracking')}
+          />
+        )}
 
-      {currentScreen === 'tracking' && (
-        <OrderTracking
-          onBack={() => setCurrentScreen('payment')}
-          onFinish={() => setCurrentScreen('success')}
-        />
-      )}
+        {currentScreen === 'tracking' && (
+          <OrderTracking
+            onBack={() => setCurrentScreen('payment')}
+            onFinish={() => setCurrentScreen('success')}
+          />
+        )}
 
-      {currentScreen === 'success' && (
-        <OrderSuccess
-          onHome={() => setCurrentScreen('home')}
-          onTrackAgain={() => setCurrentScreen('tracking')}
-        />
-      )}
+        {currentScreen === 'success' && (
+          <OrderSuccess
+            onHome={() => setCurrentScreen('home')}
+            onTrackAgain={() => setCurrentScreen('tracking')}
+          />
+        )}
 
-    </View>
+      </View>
+    </SettingsProvider>
   );
 }
 

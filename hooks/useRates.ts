@@ -17,13 +17,25 @@ export const useRates = () => {
       );
 
       if (!response.ok) {
-        throw new Error('API қатесі');
+        throw new Error('API қатесі. Интернетті тексеріңіз.');
       }
 
       const data: RatesResponse = await response.json();
 
       if (data.result !== 'success') {
-        throw new Error('Валюта бағамын алу мүмкін болмады');
+        throw new Error('Валюта бағамын алу мүмкін болмады.');
+      }
+
+      const requiredCurrencies = ['USD', 'EUR', 'RUB'];
+
+      const missingCurrencies = requiredCurrencies.filter(
+        code => typeof data.rates[code] !== 'number'
+      );
+
+      if (missingCurrencies.length > 0) {
+        throw new Error(
+          `Бағамдар табылмады: ${missingCurrencies.join(', ')}`
+        );
       }
 
       setRates(data.rates);
@@ -31,7 +43,7 @@ export const useRates = () => {
       setError(
         err instanceof Error
           ? err.message
-          : 'Қате пайда болды'
+          : 'Қате пайда болды.'
       );
     } finally {
       setLoading(false);

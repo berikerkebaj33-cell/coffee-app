@@ -8,6 +8,8 @@ import {
 } from 'react-native';
 import MapView, { Marker, Region } from 'react-native-maps';
 
+import { useAppSettings } from '../context/SettingsContext';
+
 type MapPickerProps = {
   onBack: () => void;
   onConfirm: (location: {
@@ -20,6 +22,8 @@ export default function MapPicker({
   onBack,
   onConfirm,
 }: MapPickerProps) {
+  const { language } = useAppSettings();
+
   const [region, setRegion] = useState<Region>({
     latitude: 43.2389,
     longitude: 76.8897,
@@ -32,6 +36,44 @@ export default function MapPicker({
     longitude: 76.8897,
   });
 
+  const translations = {
+    English: {
+      back: '← Back',
+      title: 'Choose Location',
+      subtitle: 'Tap on the map to select your address',
+      markerTitle: 'Delivery Location',
+      markerDescription: 'Your selected address',
+      selected: '📍 Selected Location',
+      latitude: 'Latitude',
+      longitude: 'Longitude',
+      confirm: 'Confirm Location',
+    },
+    Русский: {
+      back: '← Назад',
+      title: 'Выберите местоположение',
+      subtitle: 'Нажмите на карту, чтобы выбрать адрес',
+      markerTitle: 'Место доставки',
+      markerDescription: 'Выбранный вами адрес',
+      selected: '📍 Выбранное местоположение',
+      latitude: 'Широта',
+      longitude: 'Долгота',
+      confirm: 'Подтвердить местоположение',
+    },
+    Қазақша: {
+      back: '← Артқа',
+      title: 'Орналасқан жерді таңдаңыз',
+      subtitle: 'Мекенжайды таңдау үшін картаны басыңыз',
+      markerTitle: 'Жеткізу орны',
+      markerDescription: 'Сіз таңдаған мекенжай',
+      selected: '📍 Таңдалған орын',
+      latitude: 'Ендік',
+      longitude: 'Бойлық',
+      confirm: 'Орынды растау',
+    },
+  };
+
+  const t = translations[language];
+
   const handleMapPress = (event: any) => {
     const coordinate = event.nativeEvent.coordinate;
     setMarker(coordinate);
@@ -41,13 +83,11 @@ export default function MapPicker({
     <View style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack}>
-          <Text style={styles.back}>← Back</Text>
+          <Text style={styles.back}>{t.back}</Text>
         </TouchableOpacity>
 
-        <Text style={styles.title}>Choose Location</Text>
-        <Text style={styles.subtitle}>
-          Tap on the map to select your address
-        </Text>
+        <Text style={styles.title}>{t.title}</Text>
+        <Text style={styles.subtitle}>{t.subtitle}</Text>
       </View>
 
       <MapView
@@ -58,23 +98,23 @@ export default function MapPicker({
       >
         <Marker
           coordinate={marker}
-          title="Delivery Location"
-          description="Your selected address"
+          title={t.markerTitle}
+          description={t.markerDescription}
           pinColor="red"
         />
       </MapView>
 
       <View style={styles.bottom}>
         <Text style={styles.locationTitle}>
-          📍 Selected Location
+          {t.selected}
         </Text>
 
         <Text style={styles.coordinates}>
-          Latitude: {marker.latitude.toFixed(5)}
+          {t.latitude}: {marker.latitude.toFixed(5)}
         </Text>
 
         <Text style={styles.coordinates}>
-          Longitude: {marker.longitude.toFixed(5)}
+          {t.longitude}: {marker.longitude.toFixed(5)}
         </Text>
 
         <TouchableOpacity
@@ -82,7 +122,7 @@ export default function MapPicker({
           onPress={() => onConfirm(marker)}
         >
           <Text style={styles.buttonText}>
-            Confirm Location
+            {t.confirm}
           </Text>
         </TouchableOpacity>
       </View>
