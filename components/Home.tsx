@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -8,6 +9,14 @@ import {
 } from 'react-native';
 
 import { useAppSettings } from '../context/SettingsContext';
+
+type Product = {
+  name: string;
+  description: string;
+  price: number;
+  icon: string;
+  category: string;
+};
 
 type HomeProps = {
   onLoyalty: () => void;
@@ -21,22 +30,62 @@ type HomeProps = {
   onProfile: () => void;
   onOrderHistory: () => void;
   onNotifications: () => void;
+  onCart: () => void;
+  onAddToCart: (product: {
+    name: string;
+    price: number;
+    icon: string;
+  }) => void;
+  cartCount: number;
   onSettings: () => void;
   onSupport: () => void;
+  onAdminPanel: () => void;
+  onDailyOffers: () => void;
 };
+
+const products: Product[] = [
+  {
+    name: 'Cappuccino',
+    description: 'Rich and creamy coffee',
+    price: 1500,
+    icon: '☕',
+    category: 'Coffee',
+  },
+  {
+    name: 'Iced Latte',
+    description: 'Cold refreshing coffee',
+    price: 1800,
+    icon: '🥤',
+    category: 'Coffee',
+  },
+  {
+    name: 'Espresso',
+    description: 'Strong classic coffee',
+    price: 1200,
+    icon: '☕',
+    category: 'Coffee',
+  },
+  {
+    name: 'Green Tea',
+    description: 'Fresh and relaxing tea',
+    price: 1000,
+    icon: '🍵',
+    category: 'Tea',
+  },
+  {
+    name: 'Chocolate Cake',
+    description: 'Sweet chocolate dessert',
+    price: 1700,
+    icon: '🍰',
+    category: 'Dessert',
+  },
+];
 
 const categories = ['All', 'Coffee', 'Tea', 'Dessert'];
 
-const products = [
-  { name: 'Cappuccino', description: 'Rich and creamy coffee', price: 1500, icon: '☕', category: 'Coffee' },
-  { name: 'Iced Latte', description: 'Cold refreshing coffee', price: 1800, icon: '🥤', category: 'Coffee' },
-  { name: 'Espresso', description: 'Strong classic coffee', price: 1200, icon: '☕', category: 'Coffee' },
-  { name: 'Green Tea', description: 'Fresh and relaxing tea', price: 1000, icon: '🍵', category: 'Tea' },
-  { name: 'Chocolate Cake', description: 'Sweet chocolate dessert', price: 1700, icon: '🍰', category: 'Dessert' },
-];
-
 const translations = {
   English: {
+    location: 'Almaty, Kazakhstan',
     greeting: 'Good morning! ☀️',
     drink: 'What would you like to drink today?',
     offer: 'Special Offer',
@@ -47,6 +96,7 @@ const translations = {
     add: '+ Add',
     services: 'More Services',
     currency: 'Currency',
+    cart: 'Cart',
     login: 'Login',
     orders: 'Orders',
     rewards: 'Rewards',
@@ -57,18 +107,27 @@ const translations = {
     settings: 'Settings',
     search: 'Search',
     support: 'Support',
+    admin: 'Admin Panel',
+    dailyOffers: 'Daily Offers',
     footer: 'Made with love for coffee lovers',
     all: 'All',
     coffee: 'Coffee',
     tea: 'Tea',
     dessert: 'Dessert',
-    cappuccino: 'Rich and creamy coffee',
-    icedLatte: 'Cold refreshing coffee',
-    espresso: 'Strong classic coffee',
-    greenTea: 'Fresh and relaxing tea',
-    cake: 'Sweet chocolate dessert',
+    cappuccino: 'Cappuccino',
+    icedLatte: 'Iced Latte',
+    espresso: 'Espresso',
+    greenTea: 'Green Tea',
+    cake: 'Chocolate Cake',
+    cappuccinoDesc: 'Rich and creamy coffee',
+    icedLatteDesc: 'Cold refreshing coffee',
+    espressoDesc: 'Strong classic coffee',
+    greenTeaDesc: 'Fresh and relaxing tea',
+    cakeDesc: 'Sweet chocolate dessert',
   },
+
   Русский: {
+    location: 'Алматы, Казахстан',
     greeting: 'Доброе утро! ☀️',
     drink: 'Что хотите выпить сегодня?',
     offer: 'Специальное предложение',
@@ -79,6 +138,7 @@ const translations = {
     add: '+ Добавить',
     services: 'Другие услуги',
     currency: 'Валюта',
+    cart: 'Корзина',
     login: 'Войти',
     orders: 'Заказы',
     rewards: 'Награды',
@@ -89,18 +149,27 @@ const translations = {
     settings: 'Настройки',
     search: 'Поиск',
     support: 'Поддержка',
+    admin: 'Админ-панель',
+    dailyOffers: 'Ежедневные акции',
     footer: 'Создано с любовью для любителей кофе',
     all: 'Все',
     coffee: 'Кофе',
     tea: 'Чай',
     dessert: 'Десерты',
-    cappuccino: 'Насыщенный сливочный кофе',
-    icedLatte: 'Освежающий холодный кофе',
-    espresso: 'Крепкий классический кофе',
-    greenTea: 'Свежий и расслабляющий чай',
-    cake: 'Сладкий шоколадный десерт',
+    cappuccino: 'Капучино',
+    icedLatte: 'Айс-латте',
+    espresso: 'Эспрессо',
+    greenTea: 'Зелёный чай',
+    cake: 'Шоколадный торт',
+    cappuccinoDesc: 'Насыщенный сливочный кофе',
+    icedLatteDesc: 'Освежающий холодный кофе',
+    espressoDesc: 'Крепкий классический кофе',
+    greenTeaDesc: 'Свежий и лёгкий чай',
+    cakeDesc: 'Сладкий шоколадный десерт',
   },
+
   Қазақша: {
+    location: 'Алматы, Қазақстан',
     greeting: 'Қайырлы таң! ☀️',
     drink: 'Бүгін не ішкіңіз келеді?',
     offer: 'Арнайы ұсыныс',
@@ -111,6 +180,7 @@ const translations = {
     add: '+ Қосу',
     services: 'Басқа қызметтер',
     currency: 'Валюта',
+    cart: 'Себет',
     login: 'Кіру',
     orders: 'Тапсырыстар',
     rewards: 'Сыйлықтар',
@@ -121,16 +191,23 @@ const translations = {
     settings: 'Баптаулар',
     search: 'Іздеу',
     support: 'Қолдау',
+    admin: 'Әкімші панелі',
+    dailyOffers: 'Күнделікті ұсыныстар',
     footer: 'Кофе сүйетіндерге арнап жасалды',
     all: 'Барлығы',
     coffee: 'Кофе',
     tea: 'Шай',
     dessert: 'Десерт',
-    cappuccino: 'Қою әрі кілегейлі кофе',
-    icedLatte: 'Салқын сергітетін кофе',
-    espresso: 'Қою классикалық кофе',
-    greenTea: 'Жаңа әрі жеңіл шай',
-    cake: 'Тәтті шоколадты десерт',
+    cappuccino: 'Капучино',
+    icedLatte: 'Мұзды латте',
+    espresso: 'Эспрессо',
+    greenTea: 'Көк шай',
+    cake: 'Шоколадты торт',
+    cappuccinoDesc: 'Қою әрі кілегейлі кофе',
+    icedLatteDesc: 'Салқын сергітетін кофе',
+    espressoDesc: 'Қою классикалық кофе',
+    greenTeaDesc: 'Жеңіл әрі сергітетін шай',
+    cakeDesc: 'Тәтті шоколадты десерт',
   },
 };
 
@@ -146,11 +223,22 @@ export default function Home({
   onProfile,
   onOrderHistory,
   onNotifications,
+  onCart,
+  onAddToCart,
+  cartCount,
   onSettings,
   onSupport,
+  onAdminPanel,
+  onDailyOffers,
 }: HomeProps) {
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [rates, setRates] = useState<{ USD?: number; EUR?: number }>({});
+  const [selectedCategory, setSelectedCategory] =
+    useState('All');
+
+  const [rates, setRates] = useState<{
+    USD?: number;
+    EUR?: number;
+  }>({});
+
   const { language, currency } = useAppSettings();
   const t = translations[language];
 
@@ -159,7 +247,14 @@ export default function Home({
 
     const loadRates = async () => {
       try {
-        const response = await fetch('https://open.er-api.com/v6/latest/KZT');
+        const response = await fetch(
+          'https://open.er-api.com/v6/latest/KZT'
+        );
+
+        if (!response.ok) {
+          throw new Error('Currency request failed');
+        }
+
         const data = await response.json();
 
         if (active && data.result === 'success') {
@@ -169,7 +264,7 @@ export default function Home({
           });
         }
       } catch (error) {
-        console.log('Currency rates loading error:', error);
+        console.log('Home currency error:', error);
       }
     };
 
@@ -185,14 +280,16 @@ export default function Home({
       return `₸ ${priceKzt.toLocaleString('en-US')}`;
     }
 
-    const rate = currency === 'USD' ? rates.USD : rates.EUR;
+    const rate =
+      currency === 'USD' ? rates.USD : rates.EUR;
+
     if (!rate) {
       return `₸ ${priceKzt.toLocaleString('en-US')}`;
     }
 
-    const converted = priceKzt * rate;
     const symbol = currency === 'USD' ? '$' : '€';
-    return `${symbol} ${converted.toFixed(2)}`;
+
+    return `${symbol} ${(priceKzt * rate).toFixed(2)}`;
   };
 
   const categoryLabels: Record<string, string> = {
@@ -202,7 +299,7 @@ export default function Home({
     Dessert: t.dessert,
   };
 
-  const productDescriptions: Record<string, string> = {
+  const productNames: Record<string, string> = {
     Cappuccino: t.cappuccino,
     'Iced Latte': t.icedLatte,
     Espresso: t.espresso,
@@ -210,56 +307,126 @@ export default function Home({
     'Chocolate Cake': t.cake,
   };
 
+  const productDescriptions: Record<string, string> = {
+    Cappuccino: t.cappuccinoDesc,
+    'Iced Latte': t.icedLatteDesc,
+    Espresso: t.espressoDesc,
+    'Green Tea': t.greenTeaDesc,
+    'Chocolate Cake': t.cakeDesc,
+  };
+
   const filteredProducts = products.filter(item =>
-    selectedCategory === 'All' || item.category === selectedCategory
+    selectedCategory === 'All' ||
+    item.category === selectedCategory
   );
 
   return (
     <View style={styles.container}>
-      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* HEADER */}
         <View style={styles.header}>
-          <View>
-            <Text style={styles.logo}>Coffee House ☕</Text>
-            <Text style={styles.location}>📍 Almaty, Kazakhstan</Text>
+          <View style={styles.headerTitle}>
+            <Text style={styles.logo}>
+              Coffee House ☕
+            </Text>
+
+            <Text style={styles.location}>
+              📍 {t.location}
+            </Text>
           </View>
 
-          <TouchableOpacity style={styles.alertButton} onPress={onNotifications}>
-            <Text style={styles.alertIcon}>🔔</Text>
-          </TouchableOpacity>
-        </View>
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              style={styles.cartButton}
+              onPress={onCart}
+            >
+              <View style={styles.cartIconWrap}>
+                <Text style={styles.cartIcon}>🛒</Text>
 
-        <Text style={styles.title}>{t.greeting}</Text>
-        <Text style={styles.subtitle}>{t.drink}</Text>
+                {cartCount > 0 && (
+                  <View style={styles.cartBadge}>
+                    <Text style={styles.cartBadgeText}>
+                      {cartCount > 99 ? '99+' : cartCount}
+                    </Text>
+                  </View>
+                )}
+              </View>
 
-        <View style={styles.banner}>
-          <View style={styles.bannerContent}>
-            <Text style={styles.bannerTitle}>{t.offer}</Text>
-            <Text style={styles.bannerText}>{t.discount}</Text>
+              <Text style={styles.cartLabel}>
+                {t.cart}
+              </Text>
+            </TouchableOpacity>
 
-            <TouchableOpacity style={styles.orderButton} onPress={onSelectCoffee}>
-              <Text style={styles.orderButtonText}>{t.orderNow}</Text>
+            <TouchableOpacity
+              style={styles.alertButton}
+              onPress={onNotifications}
+            >
+              <Text style={styles.alertIcon}>🔔</Text>
             </TouchableOpacity>
           </View>
+        </View>
+
+        {/* GREETING */}
+        <Text style={styles.title}>
+          {t.greeting}
+        </Text>
+
+        <Text style={styles.subtitle}>
+          {t.drink}
+        </Text>
+
+        {/* SPECIAL OFFER */}
+        <View style={styles.banner}>
+          <View style={styles.bannerContent}>
+            <Text style={styles.bannerTitle}>
+              {t.offer}
+            </Text>
+
+            <Text style={styles.bannerText}>
+              {t.discount}
+            </Text>
+
+            <TouchableOpacity
+              style={styles.orderButton}
+              onPress={onSelectCoffee}
+            >
+              <Text style={styles.orderButtonText}>
+                {t.orderNow}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
           <Text style={styles.coffeeIcon}>☕</Text>
         </View>
 
-        <Text style={styles.sectionTitle}>{t.categories}</Text>
+        {/* CATEGORIES */}
+        <Text style={styles.sectionTitle}>
+          {t.categories}
+        </Text>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+        >
           <View style={styles.categories}>
             {categories.map(item => (
               <TouchableOpacity
                 key={item}
                 style={[
                   styles.category,
-                  selectedCategory === item && styles.activeCategory,
+                  selectedCategory === item &&
+                    styles.activeCategory,
                 ]}
                 onPress={() => setSelectedCategory(item)}
               >
                 <Text
                   style={[
                     styles.categoryText,
-                    selectedCategory === item && styles.activeCategoryText,
+                    selectedCategory === item &&
+                      styles.activeCategoryText,
                   ]}
                 >
                   {categoryLabels[item]}
@@ -269,87 +436,178 @@ export default function Home({
           </View>
         </ScrollView>
 
-        <Text style={styles.sectionTitle}>{t.popular}</Text>
+        {/* PRODUCTS */}
+        <Text style={styles.sectionTitle}>
+          {t.popular}
+        </Text>
 
         <View style={styles.products}>
           {filteredProducts.map(item => (
-            <View key={item.name} style={styles.product}>
-              <Text style={styles.productIcon}>{item.icon}</Text>
-              <Text style={styles.productName}>{item.name}</Text>
+            <View
+              key={item.name}
+              style={styles.product}
+            >
+              <Text style={styles.productIcon}>
+                {item.icon}
+              </Text>
+
+              <Text style={styles.productName}>
+                {productNames[item.name]}
+              </Text>
+
               <Text style={styles.description}>
                 {productDescriptions[item.name]}
               </Text>
-              <Text style={styles.price}>{formatPrice(item.price)}</Text>
 
-              <TouchableOpacity style={styles.addButton} onPress={onSelectCoffee}>
-                <Text style={styles.buttonText}>{t.add}</Text>
+              <Text style={styles.price}>
+                {formatPrice(item.price)}
+              </Text>
+
+              <TouchableOpacity
+                style={styles.addButton}
+                onPress={() =>
+                  onAddToCart({
+                    name: item.name,
+                    price: item.price,
+                    icon: item.icon,
+                  })
+                }
+              >
+                <Text style={styles.buttonText}>
+                  {t.add}
+                </Text>
               </TouchableOpacity>
             </View>
           ))}
         </View>
 
-        <Text style={styles.sectionTitle}>{t.services}</Text>
+        {/* SERVICES */}
+        <Text style={styles.sectionTitle}>
+          {t.services}
+        </Text>
 
         <View style={styles.services}>
-          <TouchableOpacity style={styles.serviceButton} onPress={onCurrency}>
+          <TouchableOpacity
+            style={styles.serviceButton}
+            onPress={onCurrency}
+          >
             <Text style={styles.serviceIcon}>💱</Text>
             <Text style={styles.serviceText}>{t.currency}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.serviceButton} onPress={onLogin}>
+          <TouchableOpacity
+            style={styles.serviceButton}
+            onPress={onLogin}
+          >
             <Text style={styles.serviceIcon}>🔐</Text>
             <Text style={styles.serviceText}>{t.login}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.serviceButton} onPress={onOrderHistory}>
+          <TouchableOpacity
+            style={styles.serviceButton}
+            onPress={onOrderHistory}
+          >
             <Text style={styles.serviceIcon}>📦</Text>
             <Text style={styles.serviceText}>{t.orders}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.serviceButton} onPress={onLoyalty}>
+          <TouchableOpacity
+            style={styles.serviceButton}
+            onPress={onLoyalty}
+          >
             <Text style={styles.serviceIcon}>⭐</Text>
             <Text style={styles.serviceText}>{t.rewards}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.serviceButton} onPress={onGiftCards}>
+          <TouchableOpacity
+            style={styles.serviceButton}
+            onPress={onGiftCards}
+          >
             <Text style={styles.serviceIcon}>🎁</Text>
             <Text style={styles.serviceText}>{t.giftCards}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.serviceButton} onPress={onFeedback}>
+          <TouchableOpacity
+            style={styles.serviceButton}
+            onPress={onFeedback}
+          >
             <Text style={styles.serviceIcon}>🌟</Text>
             <Text style={styles.serviceText}>{t.reviews}</Text>
           </TouchableOpacity>
+
+          {/* DAILY OFFERS */}
+          <TouchableOpacity
+            style={styles.serviceButton}
+            onPress={onDailyOffers}
+          >
+            <Text style={styles.serviceIcon}>🔥</Text>
+            <Text style={styles.serviceText}>
+              {t.dailyOffers}
+            </Text>
+          </TouchableOpacity>
+
+          {/* ADMIN PANEL */}
+          <TouchableOpacity
+            style={styles.serviceButton}
+            onPress={onAdminPanel}
+          >
+            <Text style={styles.serviceIcon}>🛠️</Text>
+            <Text style={styles.serviceText}>
+              {t.admin}
+            </Text>
+          </TouchableOpacity>
         </View>
 
+        {/* FOOTER */}
         <View style={styles.footer}>
-          <Text style={styles.footerText}>Coffee House ☕</Text>
-          <Text style={styles.footerSub}>{t.footer}</Text>
+          <Text style={styles.footerText}>
+            Coffee House ☕
+          </Text>
+
+          <Text style={styles.footerSub}>
+            {t.footer}
+          </Text>
         </View>
       </ScrollView>
 
+      {/* BOTTOM NAVIGATION */}
       <View style={styles.bottomNavigation}>
-        <TouchableOpacity style={styles.bottomItem} onPress={onProfile}>
+        <TouchableOpacity
+          style={styles.bottomItem}
+          onPress={onProfile}
+        >
           <Text style={styles.bottomIcon}>👤</Text>
           <Text style={styles.bottomText}>{t.profile}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.bottomItem} onPress={onFavorites}>
+        <TouchableOpacity
+          style={styles.bottomItem}
+          onPress={onFavorites}
+        >
           <Text style={styles.bottomIcon}>❤️</Text>
           <Text style={styles.bottomText}>{t.favorites}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.bottomItem} onPress={onSettings}>
+        <TouchableOpacity
+          style={styles.bottomItem}
+          onPress={onSettings}
+        >
           <Text style={styles.bottomIcon}>⚙️</Text>
           <Text style={styles.bottomText}>{t.settings}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.bottomItem} onPress={onSearch}>
+        <TouchableOpacity
+          style={styles.bottomItem}
+          onPress={onSearch}
+        >
           <Text style={styles.bottomIcon}>🔍</Text>
           <Text style={styles.bottomText}>{t.search}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.bottomItem} onPress={onSupport}>
+        <TouchableOpacity
+          style={styles.bottomItem}
+          onPress={onSupport}
+        >
           <Text style={styles.bottomIcon}>💬</Text>
           <Text style={styles.bottomText}>{t.support}</Text>
         </TouchableOpacity>
@@ -377,6 +635,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
+  headerTitle: {
+    flex: 1,
+  },
+
   logo: {
     fontSize: 24,
     fontWeight: 'bold',
@@ -387,6 +649,57 @@ const styles = StyleSheet.create({
     color: '#999',
     marginTop: 7,
     fontSize: 13,
+  },
+
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+
+  cartButton: {
+    backgroundColor: '#F0E3D5',
+    height: 48,
+    minWidth: 78,
+    paddingHorizontal: 9,
+    borderRadius: 15,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 5,
+  },
+
+  cartIconWrap: {
+    position: 'relative',
+  },
+
+  cartIcon: {
+    fontSize: 20,
+  },
+
+  cartBadge: {
+    position: 'absolute',
+    top: -8,
+    right: -9,
+    minWidth: 17,
+    height: 17,
+    borderRadius: 9,
+    backgroundColor: '#CF2026',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+
+  cartBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+
+  cartLabel: {
+    color: '#593820',
+    fontSize: 11,
+    fontWeight: '600',
   },
 
   alertButton: {
@@ -429,7 +742,7 @@ const styles = StyleSheet.create({
   },
 
   bannerTitle: {
-    color: '#FFF',
+    color: '#FFFFFF',
     fontSize: 22,
     fontWeight: 'bold',
   },
@@ -453,7 +766,7 @@ const styles = StyleSheet.create({
   },
 
   orderButtonText: {
-    color: '#FFF',
+    color: '#FFFFFF',
     fontWeight: 'bold',
   },
 
@@ -487,19 +800,20 @@ const styles = StyleSheet.create({
   },
 
   activeCategoryText: {
-    color: '#FFF',
+    color: '#FFFFFF',
   },
 
   products: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 15,
+    justifyContent: 'space-between',
+    rowGap: 15,
     marginBottom: 10,
   },
 
   product: {
-    backgroundColor: '#FFF',
-    width: '47%',
+    backgroundColor: '#FFFFFF',
+    width: '48%',
     padding: 15,
     borderRadius: 18,
     elevation: 3,
@@ -539,7 +853,7 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
-    color: '#FFF',
+    color: '#FFFFFF',
     fontWeight: 'bold',
   },
 
@@ -553,6 +867,7 @@ const styles = StyleSheet.create({
     width: '31%',
     backgroundColor: '#F0E3D5',
     paddingVertical: 15,
+    paddingHorizontal: 5,
     borderRadius: 13,
     alignItems: 'center',
   },
@@ -566,6 +881,7 @@ const styles = StyleSheet.create({
     color: '#593820',
     fontSize: 11,
     fontWeight: '600',
+    textAlign: 'center',
   },
 
   footer: {
@@ -588,7 +904,7 @@ const styles = StyleSheet.create({
 
   bottomNavigation: {
     flexDirection: 'row',
-    backgroundColor: '#FFF',
+    backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: '#EADCCF',
     paddingTop: 10,
@@ -613,5 +929,6 @@ const styles = StyleSheet.create({
     color: '#593820',
     fontSize: 10,
     fontWeight: '600',
+    textAlign: 'center',
   },
 });
